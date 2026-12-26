@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="unit" tests="2" failures="1">
+  <testcase classname="DemoAPI" name="alternating" time="0.075">
+    <failure message="Synthetic failure" />
+  </testcase>
+  <testcase classname="DemoAPI" name="stable" time="0.025" />
+</testsuite>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Investigate unstable JUnit test results and CI failure trends.">
+  <title>Test Detective · Stability Lab</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/dashboard.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="Flaky Test Detective home">
+      <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="17" cy="17" r="11" stroke="currentColor" stroke-width="2.5"/><path d="M25 25l9 9M10 18h4l2-6 3 10 3-7h3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span><strong>test detective.</strong><small>ENGINEERING INTELLIGENCE</small></span>
+    </a>
+    <div class="header-right">
+      <a href="/docs" class="plain-link">API reference ↗</a>
+      <span class="health" id="health"><span class="dot"></span> Connecting</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><span class="eyebrow">QUALITY ENGINEERING / STABILITY LAB</span>
+        <h1>Make flaky tests<br><em>stand out.</em></h1>
+        <p>Trace unstable CI outcomes over time. Find volatility, not just failures.</p>
+      </div>
+      <div class="intro-actions">
+        <button id="load-demo" class="quiet-button" type="button"><span aria-hidden="true">✳</span> Load sample data</button>
+        <button id="open-upload" class="primary-button" type="button"><span aria-hidden="true">↥</span> Import JUnit report</button>
+      </div>
+    </section>
+    <div class="toolbar">
+      <form id="project-form">
+        <label for="project">PROJECT</label>
+        <div class="field-combination"><input id="project" value="dashboard-demo" required minlength="1" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*" spellcheck="false"><button class="apply-button" type="submit">Open <span aria-hidden="true">→</span></button></div>
+      </form>
+      <div class="segmented" aria-label="Trend time range">
+        <span>Recent dates</span>
+        <div id="date-filter" class="segment-buttons">
+          <button type="button" data-days="7" aria-pressed="true">7 dates</button><button type="button" data-days="14" aria-pressed="false">14 dates</button><button type="button" data-days="30" aria-pressed="false">30 dates</button>
+        </div>
+      </div>
+    </div>
+    <div class="context"><span id="context-label">Awaiting project data</span><span id="notice" role="status" aria-live="polite"></span></div>
+    <section class="kpi-grid" aria-label="Project summary">
+      <article class="kpi"><div class="kpi-top"><span>TEST EXECUTIONS</span><span class="kpi-icon" aria-hidden="true">▦</span></div><strong id="kpi-executions">—</strong><small id="kpi-executions-detail">Selected date window</small></article>
+      <article class="kpi"><div class="kpi-top"><span>FAILURE RATE</span><span class="kpi-icon failed" aria-hidden="true">↘</span></div><strong id="kpi-failure">—</strong><small id="kpi-failure-detail">Passed + failed only</small></article>
+      <article class="kpi highlight"><div class="kpi-top"><span>FLAKINESS CANDIDATES</span><span class="kpi-icon" aria-hidden="true">∿</span></div><strong id="kpi-flaky">—</strong><small id="kpi-flaky-detail">Matching volatility threshold</small></article>
+      <article class="kpi"><div class="kpi-top"><span>SKIPPED EXECUTIONS</span><span class="kpi-icon skipped" aria-hidden="true">⏸</span></div><strong id="kpi-skipped">—</strong><small id="kpi-skipped-detail">Excluded from rate denominator</small></article>
+    </section>
+    <section class="analysis-grid">
+      <article class="panel trend-panel">
+        <div class="panel-heading"><div><span class="section-no">01 / CI PERFORMANCE</span><h2>Failure trend</h2><p>Daily outcomes across recent reported dates</p></div></div>
+        <div class="legend" aria-label="Chart legend"><span><i class="swatch passed"></i>Passed</span><span><i class="swatch failed"></i>Failed</span><span><i class="swatch skipped"></i>Skipped</span></div>
+        <div id="trend-chart" class="chart-wrap" aria-label="Daily stacked results"></div>
+        <p class="chart-note"><span class="dot failed"></span> <span id="trend-note">Import reports to see daily counts.</span></p>
+      </article>
+      <article class="panel history-panel">
+        <div class="panel-heading"><div><span class="section-no">02 / INVESTIGATION</span><h2>Run history</h2><p id="history-test">Choose a ranked test to inspect its history.</p></div><span aria-hidden="true" class="panel-glyph">◎</span></div>
+        <div id="history-metrics" class="history-metrics"></div>
+        <div id="history-strip" class="history-strip" aria-label="Chronological test outcomes"></div>
+        <div id="history-list" class="history-list"></div>
+        <p class="chart-note" id="history-note">Outcomes sorted by run event time.</p>
+      </article>
+    </section>
+    <section class="panel rank-panel">
+      <div class="rank-heading">
+        <div><span class="section-no">03 / VOLATILITY INDEX</span><h2>Most unstable tests</h2><p>Switch frequency among comparable outcomes. Select a row to investigate.</p></div>
+        <div class="rank-controls"><label for="min-observations">MIN. RUNS <select id="min-observations"><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="8">8</option></select></label><label class="search-label" for="rank-search"><span class="search-icon" aria-hidden="true">⌕</span><input id="rank-search" placeholder="Find a test…" type="search"></label></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">TEST / SUITE</th><th scope="col">OBSERVATIONS</th><th scope="col">SWITCHES</th><th scope="col">SWITCH RATE</th></tr></thead><tbody id="rank-rows"></tbody></table></div>
+      <div class="table-footer"><span id="rank-count">No ranked tests yet</span><span>Skipped outcomes are excluded from ranking.</span></div>
+    </section>
+    <footer class="main-footer"><span>test detective. / local workspace</span><span>FastAPI · PostgreSQL · JUnit XML</span></footer>
+  </main>
+  <dialog id="upload-dialog" aria-labelledby="upload-title">
+    <form id="upload-form">
+      <div class="dialog-heading"><div><span class="section-no">NEW REPORT</span><h2 id="upload-title">Import JUnit XML</h2></div><button class="icon-button" id="close-upload" type="button" aria-label="Close upload dialog">×</button></div>
+      <p>Upload a UTF-8 JUnit report to <strong id="upload-project"></strong>. A report is one test run.</p>
+      <label for="run-key">RUN ID</label><input id="run-key" required maxlength="120" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*" placeholder="build-123">
+      <label for="started-at">RUN START TIME (LOCAL)</label><input id="started-at" required type="datetime-local">
+      <label class="file-zone" for="report-file"><span class="upload-glyph">↥</span><strong>Choose XML report</strong><small>UTF-8 JUnit XML · maximum 2 MiB</small><input id="report-file" type="file" accept=".xml,application/xml,text/xml" required></label>
+      <div class="dialog-message" id="upload-status" role="status" aria-live="polite"></div>
+      <div class="dialog-actions"><button class="quiet-button" id="cancel-upload" type="button">Cancel</button><button class="primary-button" type="submit" id="submit-upload">Import report →</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
